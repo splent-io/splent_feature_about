@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "splent_feature_about"
-version = "0.2.2"
+version = "0.3.0"
 readme = "README.md"
 requires-python = ">=3.13"
 license = "LGPL-3.0-or-later"
@@ -37,7 +37,7 @@ archetype = "full"
 
 [tool.splent.contract.provides]
 routes     = ["/about", "/admin/about", "/admin/about/<int:section_id>/delete", "/admin/about/<int:section_id>/edit", "/admin/about/<int:section_id>/move", "/admin/about/new"]
-blueprints = []
+blueprints = ["about_bp"]
 models     = ["AboutSection"]
 commands   = ["hello"]
 hooks      = ["layout.authenticated_sidebar"]
@@ -45,6 +45,9 @@ services   = ["AboutService"]
 signals    = []
 translations = ["es"]
 docker     = []
+
+[tool.splent.contract.provides.commands_help]
+hello = { usage = "", help = "Example command \u2014 replace with your own." }
 
 [tool.splent.contract.requires]
 features = []
@@ -56,7 +59,7 @@ services  = ["AboutService"]
 templates = ["about/admin/form.html", "about/admin/list.html", "about/index.html"]
 models    = ["AboutSection"]
 hooks     = ["layout.authenticated_sidebar"]
-routes    = false
+routes    = true
 
 # ── Configuration ─────────────────────────────────────────────────────────────
 # What this feature reads from the environment, and what it falls back to.
