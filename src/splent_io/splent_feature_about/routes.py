@@ -5,13 +5,16 @@ from flask import (
     request,
     url_for,
 )
-from flask_login import login_required
 
 from splent_io.splent_feature_about import about_bp
 from splent_io.splent_feature_about.models import AboutSection
+from splent_framework.decorators.decorators import role_required
 from splent_framework.db import db
 from splent_framework.services.service_locator import service_proxy
 from splent_framework.utils.text import slugify
+
+# Only the panel's accounts manage this content, staff included (as in media).
+PANEL_ROLES = ("admin", "staff")
 
 about_service = service_proxy("AboutService")
 
@@ -61,13 +64,13 @@ def _form_to_data(form):
 
 
 @about_bp.route("/admin/about", methods=["GET"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_index():
     return render_template("about/admin/list.html", sections=_ordered_sections())
 
 
 @about_bp.route("/admin/about/new", methods=["GET", "POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_new():
     if request.method == "POST":
         data = _form_to_data(request.form)
@@ -83,7 +86,7 @@ def admin_new():
 
 
 @about_bp.route("/admin/about/<int:section_id>/edit", methods=["GET", "POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_edit(section_id):
     section = AboutSection.query.get_or_404(section_id)
     if request.method == "POST":
@@ -102,7 +105,7 @@ def admin_edit(section_id):
 
 
 @about_bp.route("/admin/about/<int:section_id>/move", methods=["POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_move(section_id):
     section = AboutSection.query.get_or_404(section_id)
     direction = (request.form.get("direction") or "").strip()
@@ -121,7 +124,7 @@ def admin_move(section_id):
 
 
 @about_bp.route("/admin/about/<int:section_id>/delete", methods=["POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_delete(section_id):
     section = AboutSection.query.get_or_404(section_id)
     title = section.title
