@@ -29,7 +29,7 @@ def index():
 
 
 # =====================================================================
-# ADMIN — domain-specific management (the "plugin" screen)
+# ADMIN, domain-specific management (the "plugin" screen)
 # =====================================================================
 def _slugify(value):
     return slugify(value) or "section"
