@@ -12,7 +12,10 @@ product starts. What this feature provides and requires is listed in the
 
 The About page of the organisation. `/about` shows the published sections
 in their order, each one with an anchor named after its slug. A section
-that is not published stays out of the page.
+that is not published stays out of the page. A section's content is stored
+HTML, and the page draws it through the framework's `rich_text` filter,
+which keeps the formatting and drops scripts, event handlers and
+`javascript:` links.
 
 The panel manages the sections at `/admin/about`, where they are added,
 edited, moved up or down and deleted. `ABOUT_NAV_LABEL` renames the main

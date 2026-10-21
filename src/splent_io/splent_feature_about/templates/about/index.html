@@ -83,7 +83,7 @@
         {% for s in sections %}
         <section class="about-section" id="{{ s.slug }}">
             <h2 class="section-title">{{ s.title }}</h2>
-            <div class="prose">{{ s.content | safe }}</div>
+            <div class="prose">{{ s.content | rich_text }}</div>
         </section>
         {% else %}
         <p class="card__text">{{ _('No sections yet.') }}</p>
