@@ -3,7 +3,7 @@
 {% block title %}{{ _('About') }} — {{ SPLENT_APP }}{% endblock %}
 
 {% block head %}
-<style>
+<style nonce="{{ csp_nonce() }}">
     /* A reading column, not a full-width wall of text. */
     .about-wrap {
         max-width: 46rem;
