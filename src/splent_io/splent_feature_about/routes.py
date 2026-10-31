@@ -8,13 +8,14 @@ from flask import (
 
 from splent_io.splent_feature_about import about_bp
 from splent_io.splent_feature_about.models import AboutSection
+from splent_framework.content import unique_slug
 from splent_framework.decorators.decorators import role_required
 from splent_framework.db import db
+from splent_framework.roles import PANEL_ROLES
 from splent_framework.services.service_locator import service_proxy
 from splent_framework.utils.text import slugify
+from splent_framework.utils.form_helpers import form_int
 
-# Only the panel's accounts manage this content, staff included (as in media).
-PANEL_ROLES = ("admin", "staff")
 
 about_service = service_proxy("AboutService")
 
@@ -36,15 +37,7 @@ def _slugify(value):
 
 
 def _unique_slug(title, exclude_id=None):
-    base = _slugify(title)
-    slug, i = base, 2
-    while True:
-        q = AboutSection.query.filter_by(slug=slug)
-        if exclude_id:
-            q = q.filter(AboutSection.id != exclude_id)
-        if not q.first():
-            return slug
-        slug, i = f"{base}-{i}", i + 1
+    return unique_slug(AboutSection, title, exclude_id, fallback="section")
 
 
 def _ordered_sections():
@@ -58,7 +51,7 @@ def _form_to_data(form):
     return {
         "title": (form.get("title") or "").strip(),
         "content": (form.get("content") or "").strip(),
-        "order": int(form.get("order") or 0),
+        "order": form_int(form, "order"),
         "published": bool(form.get("published")),
     }
 

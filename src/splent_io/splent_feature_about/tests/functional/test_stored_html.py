@@ -111,6 +111,7 @@ def test_the_delete_confirm_reads_a_quoted_title_as_data(test_client):
     response = test_client.get("/admin/about")
     assert response.status_code == 200
     form = _form(response.get_data(as_text=True), f"/admin/about/{section_id}/delete")
-    # The script is the same whatever the title, and the title is its text.
-    assert form["onsubmit"] == "return confirm(this.dataset.confirm)"
+    # The framework's data-confirm asks, with no inline script a CSP would
+    # block, and the title is the question's text, never markup.
+    assert "onsubmit" not in form
     assert form["data-confirm"] == f"Remove {TITLE}?"
