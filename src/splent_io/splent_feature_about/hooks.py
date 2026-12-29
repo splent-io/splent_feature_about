@@ -1,4 +1,5 @@
 from flask import request, url_for
+from flask_babel import gettext as _
 
 from splent_framework.decorators.decorators import has_role
 from splent_framework.hooks.template_hooks import register_template_hook
@@ -22,7 +23,7 @@ def about_admin_link():
         f'<li class="sidebar-item {active}">'
         f'<a class="sidebar-link" href="{url_for("about.admin_index")}">'
         '<i class="align-middle" data-feather="info"></i> '
-        '<span class="align-middle">About</span>'
+        f'<span class="align-middle">{_("About")}</span>'
         "</a>"
         "</li>"
     )

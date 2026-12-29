@@ -1,13 +1,13 @@
 {% extends "base_template.html" %}
 
-{% block title %}{{ 'Edit section' if section else 'Add section' }}{% endblock %}
+{% block title %}{{ _('Edit section') if section else _('Add section') }}{% endblock %}
 
 {% block content %}
 {#- After a refusal the form shows what was typed. #}
 {%- set values = submitted or section %}
 <div class="d-flex flex-column align-items-start gap-2 mb-4">
-    <h1 class="h3 mb-0">{{ 'Edit section' if section else 'Add section' }}</h1>
-    <a href="{{ url_for('about.admin_index') }}" class="btn btn-outline-secondary">← Back to sections</a>
+    <h1 class="h3 mb-0">{{ _('Edit section') if section else _('Add section') }}</h1>
+    <a href="{{ url_for('about.admin_index') }}" class="btn btn-outline-secondary">← {{ _('Back to sections') }}</a>
 </div>
 
 {{ flashes() }}
@@ -17,28 +17,28 @@
     <div class="card-body">
         <div class="row g-3">
             <div class="col-md-6">
-                <label class="form-label">Title *</label>
-                <input name="title" class="form-control" required value="{{ values.title if values else '' }}">
+                <label class="form-label" for="title">{{ _('Title') }} *</label>
+                <input id="title" name="title" class="form-control" required value="{{ values.title if values else '' }}">
             </div>
             <div class="col-md-3">
-                <label class="form-label">Order</label>
-                <input name="order" type="number" class="form-control" value="{{ values.order if values else 0 }}">
+                <label class="form-label" for="order">{{ _('Order') }}</label>
+                <input id="order" name="order" type="number" class="form-control" value="{{ values.order if values else 0 }}">
             </div>
             <div class="col-md-3 d-flex align-items-end">
                 <div class="form-check">
                     <input class="form-check-input" type="checkbox" name="published" id="published" {{ 'checked' if (values.published if values else True) else '' }}>
-                    <label class="form-check-label" for="published">Published</label>
+                    <label class="form-check-label" for="published">{{ _('Published') }}</label>
                 </div>
             </div>
             <div class="col-12">
-                <label class="form-label">Content (HTML)</label>
-                <textarea name="content" class="form-control font-monospace" rows="18">{{ values.content if values else '' }}</textarea>
+                <label class="form-label" for="content">{{ _('Content (HTML)') }}</label>
+                <textarea id="content" name="content" class="form-control font-monospace" rows="18">{{ values.content if values else '' }}</textarea>
             </div>
         </div>
     </div>
     <div class="card-footer text-end">
-        <a href="{{ url_for('about.admin_index') }}" class="btn btn-link text-muted">Cancel</a>
-        <button class="btn btn-primary" type="submit">{{ 'Save changes' if section else 'Add section' }}</button>
+        <a href="{{ url_for('about.admin_index') }}" class="btn btn-link text-muted">{{ _('Cancel') }}</a>
+        <button class="btn btn-primary" type="submit">{{ _('Save changes') if section else _('Add section') }}</button>
     </div>
 </form>
 {% endblock %}

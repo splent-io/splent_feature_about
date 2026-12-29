@@ -37,3 +37,48 @@ msgstr "En esta página"
 #: src/splent_io/splent_feature_about/templates/about/index.html:23
 msgid "No sections yet."
 msgstr "Todavía no hay secciones."
+
+msgid "Add section"
+msgstr "Añadir sección"
+
+msgid "Back to sections"
+msgstr "Volver a las secciones"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Content (HTML)"
+msgstr "Contenido (HTML)"
+
+msgid "Edit"
+msgstr "Editar"
+
+msgid "Edit section"
+msgstr "Editar sección"
+
+msgid "Manage the sections of the public About page."
+msgstr "Las secciones de la página pública «Quiénes somos»."
+
+msgid "Move down"
+msgstr "Bajar"
+
+msgid "Move up"
+msgstr "Subir"
+
+msgid "Order"
+msgstr "Orden"
+
+msgid "Published"
+msgstr "Publicado"
+
+msgid "Save changes"
+msgstr "Guardar cambios"
+
+msgid "Sections"
+msgstr "Secciones"
+
+msgid "Title"
+msgstr "Título"
+
+msgid "draft"
+msgstr "borrador"
