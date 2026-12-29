@@ -1,5 +1,4 @@
 from flask import (
-    flash,
     redirect,
     render_template,
     request,
@@ -8,13 +7,11 @@ from flask import (
 
 from splent_io.splent_feature_about import about_bp
 from splent_io.splent_feature_about.models import AboutSection
-from splent_framework.content import unique_slug
+from splent_framework.admin import Panel
 from splent_framework.decorators.decorators import role_required
 from splent_framework.db import db
 from splent_framework.roles import PANEL_ROLES
 from splent_framework.services.service_locator import service_proxy
-from splent_framework.utils.text import slugify
-from splent_framework.utils.form_helpers import form_int
 
 
 about_service = service_proxy("AboutService")
@@ -32,77 +29,30 @@ def index():
 # =====================================================================
 # ADMIN, domain-specific management (the "plugin" screen)
 # =====================================================================
-def _slugify(value):
-    return slugify(value) or "section"
+panel = Panel(about_bp, AboutSection, item="section", order=("order", "id"))
+admin = about_bp.group("/admin/about", role_required(*PANEL_ROLES))
 
 
-def _unique_slug(title, exclude_id=None):
-    return unique_slug(AboutSection, title, exclude_id, fallback="section")
-
-
-def _ordered_sections():
-    """All sections (incl. drafts) in page order."""
-    return AboutSection.query.order_by(
-        AboutSection.order.asc(), AboutSection.id.asc()
-    ).all()
-
-
-def _form_to_data(form):
-    return {
-        "title": (form.get("title") or "").strip(),
-        "content": (form.get("content") or "").strip(),
-        "order": form_int(form, "order"),
-        "published": bool(form.get("published")),
-    }
-
-
-@about_bp.route("/admin/about", methods=["GET"])
-@role_required(*PANEL_ROLES)
+@admin.get("")
 def admin_index():
-    return render_template("about/admin/list.html", sections=_ordered_sections())
+    return panel.index()
 
 
-@about_bp.route("/admin/about/new", methods=["GET", "POST"])
-@role_required(*PANEL_ROLES)
+@admin.route("/new", methods=["GET", "POST"])
 def admin_new():
-    if request.method == "POST":
-        data = _form_to_data(request.form)
-        if not data["title"]:
-            flash("Title is required.", "danger")
-            return redirect(url_for("about.admin_new"))
-        data["slug"] = _unique_slug(data["title"])
-        db.session.add(AboutSection(**data))
-        db.session.commit()
-        flash(f"Added {data['title']}.", "success")
-        return redirect(url_for("about.admin_index"))
-    return render_template("about/admin/form.html", section=None)
+    return panel.new()
 
 
-@about_bp.route("/admin/about/<int:section_id>/edit", methods=["GET", "POST"])
-@role_required(*PANEL_ROLES)
+@admin.route("/<int:section_id>/edit", methods=["GET", "POST"])
 def admin_edit(section_id):
-    section = AboutSection.query.get_or_404(section_id)
-    if request.method == "POST":
-        data = _form_to_data(request.form)
-        if not data["title"]:
-            flash("Title is required.", "danger")
-            return redirect(url_for("about.admin_edit", section_id=section_id))
-        if data["title"] != section.title:
-            data["slug"] = _unique_slug(data["title"], exclude_id=section.id)
-        for key, value in data.items():
-            setattr(section, key, value)
-        db.session.commit()
-        flash(f"Updated {section.title}.", "success")
-        return redirect(url_for("about.admin_index"))
-    return render_template("about/admin/form.html", section=section)
+    return panel.edit(section_id)
 
 
-@about_bp.route("/admin/about/<int:section_id>/move", methods=["POST"])
-@role_required(*PANEL_ROLES)
+@admin.post("/<int:section_id>/move")
 def admin_move(section_id):
-    section = AboutSection.query.get_or_404(section_id)
+    section = db.get_or_404(AboutSection, section_id)
     direction = (request.form.get("direction") or "").strip()
-    ordered = _ordered_sections()
+    ordered = panel.items()
     # Renumber sequentially so a swap is always well-defined, then swap with
     # the neighbour in the requested direction.
     for i, s in enumerate(ordered, start=1):
@@ -116,12 +66,6 @@ def admin_move(section_id):
     return redirect(url_for("about.admin_index"))
 
 
-@about_bp.route("/admin/about/<int:section_id>/delete", methods=["POST"])
-@role_required(*PANEL_ROLES)
+@admin.post("/<int:section_id>/delete")
 def admin_delete(section_id):
-    section = AboutSection.query.get_or_404(section_id)
-    title = section.title
-    db.session.delete(section)
-    db.session.commit()
-    flash(f"Removed {title}.", "success")
-    return redirect(url_for("about.admin_index"))
+    return panel.delete(section_id)
