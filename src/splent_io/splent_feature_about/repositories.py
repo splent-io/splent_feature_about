@@ -8,6 +8,11 @@ class AboutRepository(BaseRepository):
     def __init__(self):
         super().__init__(AboutSection)
 
+    def list_all(self) -> list[AboutSection]:
+        return AboutSection.query.order_by(
+            AboutSection.order.asc(), AboutSection.id.asc()
+        ).all()
+
     def list_published(self) -> list[AboutSection]:
         return (
             AboutSection.query.filter_by(published=True)
